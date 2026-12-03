@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # CONFIGURAÇÃO DOS REQUISITOS MÍNIMOS
-RAM_MINIMA_MB=17562
-ESPACO_MINIMO_GB=50
+RAM_LIVRE_MINIMA_MB=16384
+ESPACO_MINIMO_GB=250
 
 FALHA=0
 
@@ -10,24 +10,24 @@ echo "=========================================================="
 echo " INICIANDO AUDITORIA DE PRÉ-REQUISITOS DE HARDWARE"
 echo "=========================================================="
 
-# 1. Validação de Memória RAM
-RAM_TOTAL_MB=$(awk '/^MemTotal:/ {printf "%.0f", $2 / 1024}' /proc/meminfo)
+# 1. Validação de Memória RAM Livre
+RAM_LIVRE_MB=$(awk '/^MemAvailable:/ {printf "%.0f", $2 / 1024}' /proc/meminfo)
 
-if [[ "$RAM_TOTAL_MB" =~ ^[0-9]+$ ]]; then
+if [[ "$RAM_LIVRE_MB" =~ ^[0-9]+$ ]]; then
 
-    echo "-> Memória RAM Total Detectada: ${RAM_TOTAL_MB} MB"
+    echo "-> Memória RAM Livre Detectada: ${RAM_LIVRE_MB} MB"
 
-    if [ "$RAM_TOTAL_MB" -lt "$RAM_MINIMA_MB" ]; then
-        echo " [REPROVADO] Memória RAM insuficiente."
-        echo "             Mínimo exigido: ${RAM_MINIMA_MB} MB"
+    if [ "$RAM_LIVRE_MB" -lt "$RAM_LIVRE_MINIMA_MB" ]; then
+        echo " [REPROVADO] Memória RAM livre insuficiente."
+        echo "             Mínimo exigido: ${RAM_LIVRE_MINIMA_MB} MB (16 GB)"
         FALHA=1
     else
-        echo " [APROVADO] Memória RAM atende aos requisitos."
+        echo " [APROVADO] Memória RAM livre atende aos requisitos."
     fi
 
 else
 
-    echo " [ERRO] Não foi possível identificar a memória RAM."
+    echo " [ERRO] Não foi possível identificar a memória RAM livre."
     FALHA=1
 
 fi
